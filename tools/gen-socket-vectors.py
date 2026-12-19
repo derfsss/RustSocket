@@ -87,6 +87,22 @@ IMPLEMENTED = [
 # binding type some of them LONG.
 BOOL_SLOTS = {"RemoveInterface", "ProcessIsServer", "ChangeRoadshowData", "GetDefaultDomainName"}
 
+# The named arguments in front of the tags of each "<X>Tags" slot, as the
+# SDK's netinclude/interfaces/bsdsocket.h declares them. The binding types a
+# variadic slot as a bare APTR, so they are listed here: a wrapper must pass
+# them on to "<X>TagList" ahead of the tag list. A "<X>Tags" slot missing
+# from this table stops the script.
+TAGS_FIXED_ARGS = {
+    "SocketBaseTags": [],
+    "AddRouteTags": [],
+    "DeleteRouteTags": [],
+    "ChangeRouteTags": [],
+    "AddInterfaceTags": [("STRPTR", "interface_name"), ("STRPTR", "device_name"), ("int32", "unit")],
+    "ConfigureInterfaceTags": [("STRPTR", "interface_name")],
+    "QueryInterfaceTags": [("STRPTR", "interface_name")],
+    "AddNetMonitorHookTags": [("int32", "type"), ("APTR", "hook")],
+}
+
 text = open(BINDING, encoding="utf-8").read()
 body = text[text.index("pub struct SocketIFace"):]
 body = body[:body.index("\n}")]
@@ -143,14 +159,20 @@ for idx, name, ty in slots:
     sib = name[:-4] + "TagList" if name.endswith("Tags") else None
     if kind == "varargs" and sib in names:
         sib_idx = [s[0] for s in slots if s[1] == sib][0]
-        out.append("/* %d: %s(...) -> %s(tags) */" % (idx, name, sib))
-        out.append("static int32 VARARGS68K va_%s(struct Interface *self, ...)" % name)
+        assert name in TAGS_FIXED_ARGS, "%s: add its named arguments to TAGS_FIXED_ARGS" % name
+        fixed = TAGS_FIXED_ARGS[name]
+        params = "".join(", %s %s" % (t, n) for t, n in fixed)
+        types = "".join(", %s" % t for t, _ in fixed)
+        args = "".join(", %s" % n for _, n in fixed)
+        last = fixed[-1][1] if fixed else "self"
+        out.append("/* %d: %s(%s...) -> %s(%stags) */" % (idx, name, "".join("%s, " % n for _, n in fixed), sib, "".join("%s, " % n for _, n in fixed)))
+        out.append("static int32 VARARGS68K va_%s(struct Interface *self%s, ...)" % (name, params))
         out.append("{")
         out.append("    va_list ap;")
         out.append("    int32 r;")
-        out.append("    int32 (*f)(struct Interface *, struct TagItem *) = (int32 (*)(struct Interface *, struct TagItem *))((void **)((uint8 *)self + 60))[%d];" % sib_idx)
-        out.append("    va_startlinear(ap, self);")
-        out.append("    r = f(self, (struct TagItem *)va_getlinearva(ap, struct TagItem *));")
+        out.append("    int32 (*f)(struct Interface *%s, struct TagItem *) = (int32 (*)(struct Interface *%s, struct TagItem *))((void **)((uint8 *)self + 60))[%d];" % (types, types, sib_idx))
+        out.append("    va_startlinear(ap, %s);" % last)
+        out.append("    r = f(self%s, (struct TagItem *)va_getlinearva(ap, struct TagItem *));" % args)
         out.append("    va_end(ap);")
         out.append("    return r;")
         out.append("}")

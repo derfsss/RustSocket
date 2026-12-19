@@ -226,36 +226,36 @@ static int32 VARARGS68K va_ChangeRouteTags(struct Interface *self, ...)
     va_end(ap);
     return r;
 }
-/* 79: AddInterfaceTags(...) -> AddInterfaceTagList(tags) */
-static int32 VARARGS68K va_AddInterfaceTags(struct Interface *self, ...)
+/* 79: AddInterfaceTags(interface_name, device_name, unit, ...) -> AddInterfaceTagList(interface_name, device_name, unit, tags) */
+static int32 VARARGS68K va_AddInterfaceTags(struct Interface *self, STRPTR interface_name, STRPTR device_name, int32 unit, ...)
 {
     va_list ap;
     int32 r;
-    int32 (*f)(struct Interface *, struct TagItem *) = (int32 (*)(struct Interface *, struct TagItem *))((void **)((uint8 *)self + 60))[78];
-    va_startlinear(ap, self);
-    r = f(self, (struct TagItem *)va_getlinearva(ap, struct TagItem *));
+    int32 (*f)(struct Interface *, STRPTR, STRPTR, int32, struct TagItem *) = (int32 (*)(struct Interface *, STRPTR, STRPTR, int32, struct TagItem *))((void **)((uint8 *)self + 60))[78];
+    va_startlinear(ap, unit);
+    r = f(self, interface_name, device_name, unit, (struct TagItem *)va_getlinearva(ap, struct TagItem *));
     va_end(ap);
     return r;
 }
-/* 81: ConfigureInterfaceTags(...) -> ConfigureInterfaceTagList(tags) */
-static int32 VARARGS68K va_ConfigureInterfaceTags(struct Interface *self, ...)
+/* 81: ConfigureInterfaceTags(interface_name, ...) -> ConfigureInterfaceTagList(interface_name, tags) */
+static int32 VARARGS68K va_ConfigureInterfaceTags(struct Interface *self, STRPTR interface_name, ...)
 {
     va_list ap;
     int32 r;
-    int32 (*f)(struct Interface *, struct TagItem *) = (int32 (*)(struct Interface *, struct TagItem *))((void **)((uint8 *)self + 60))[80];
-    va_startlinear(ap, self);
-    r = f(self, (struct TagItem *)va_getlinearva(ap, struct TagItem *));
+    int32 (*f)(struct Interface *, STRPTR, struct TagItem *) = (int32 (*)(struct Interface *, STRPTR, struct TagItem *))((void **)((uint8 *)self + 60))[80];
+    va_startlinear(ap, interface_name);
+    r = f(self, interface_name, (struct TagItem *)va_getlinearva(ap, struct TagItem *));
     va_end(ap);
     return r;
 }
-/* 85: QueryInterfaceTags(...) -> QueryInterfaceTagList(tags) */
-static int32 VARARGS68K va_QueryInterfaceTags(struct Interface *self, ...)
+/* 85: QueryInterfaceTags(interface_name, ...) -> QueryInterfaceTagList(interface_name, tags) */
+static int32 VARARGS68K va_QueryInterfaceTags(struct Interface *self, STRPTR interface_name, ...)
 {
     va_list ap;
     int32 r;
-    int32 (*f)(struct Interface *, struct TagItem *) = (int32 (*)(struct Interface *, struct TagItem *))((void **)((uint8 *)self + 60))[84];
-    va_startlinear(ap, self);
-    r = f(self, (struct TagItem *)va_getlinearva(ap, struct TagItem *));
+    int32 (*f)(struct Interface *, STRPTR, struct TagItem *) = (int32 (*)(struct Interface *, STRPTR, struct TagItem *))((void **)((uint8 *)self + 60))[84];
+    va_startlinear(ap, interface_name);
+    r = f(self, interface_name, (struct TagItem *)va_getlinearva(ap, struct TagItem *));
     va_end(ap);
     return r;
 }
@@ -270,14 +270,14 @@ static int32 VARARGS68K va_CreateAddrAllocMessage(struct Interface *self, int32 
     va_end(ap);
     return r;
 }
-/* 92: AddNetMonitorHookTags(...) -> AddNetMonitorHookTagList(tags) */
-static int32 VARARGS68K va_AddNetMonitorHookTags(struct Interface *self, ...)
+/* 92: AddNetMonitorHookTags(type, hook, ...) -> AddNetMonitorHookTagList(type, hook, tags) */
+static int32 VARARGS68K va_AddNetMonitorHookTags(struct Interface *self, int32 type, APTR hook, ...)
 {
     va_list ap;
     int32 r;
-    int32 (*f)(struct Interface *, struct TagItem *) = (int32 (*)(struct Interface *, struct TagItem *))((void **)((uint8 *)self + 60))[91];
-    va_startlinear(ap, self);
-    r = f(self, (struct TagItem *)va_getlinearva(ap, struct TagItem *));
+    int32 (*f)(struct Interface *, int32, APTR, struct TagItem *) = (int32 (*)(struct Interface *, int32, APTR, struct TagItem *))((void **)((uint8 *)self + 60))[91];
+    va_startlinear(ap, hook);
+    r = f(self, type, hook, (struct TagItem *)va_getlinearva(ap, struct TagItem *));
     va_end(ap);
     return r;
 }
