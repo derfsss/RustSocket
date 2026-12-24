@@ -523,6 +523,9 @@ fn remove_device(e: *mut sys::DosList) {
 }
 
 fn run() {
+    // Opening a name reads the hosts and services files: no requesters from
+    // a handler (the opener would wait on them).
+    let _quiet = amigaos4::dos::misc::NoRequesters::new();
     let me = amigaos4::signal::current_task() as u32;
     let Ok(port) = amigaos4::port::AmigaMsgPort::new() else { return };
     let dev = add_device(port.as_ptr());

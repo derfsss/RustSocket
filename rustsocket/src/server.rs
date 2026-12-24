@@ -44,6 +44,7 @@ const KEEP: usize = 64;
 
 const NP_SEGLIST: u32 = TAG_USER + 1001;
 const NP_FREESEGLIST: u32 = TAG_USER + 1002;
+const NP_WINDOWPTR: u32 = TAG_USER + 1015;
 const NP_CLI: u32 = TAG_USER + 1018;
 const NP_COMMANDNAME: u32 = TAG_USER + 1020;
 const NP_ARGUMENTS: u32 = TAG_USER + 1021;
@@ -282,6 +283,9 @@ fn stamp() -> Option<(i32, i32, i32, u64)> {
 }
 
 fn run() {
+    // The files are looked at every second, with nobody to answer: a volume
+    // that is missing or unreadable is an error here, never a requester.
+    let _quiet = amigaos4::dos::misc::NoRequesters::new();
     let mut services: Vec<Service> = Vec::new();
     let mut paths: Vec<String> = Vec::new();
     let mut conns: Vec<Conn> = Vec::new();
@@ -628,6 +632,9 @@ fn launch(cmd: &str, paths: &[String], e: &Entry, id: Option<i32>, io: Option<(u
         TagItem { ti_Tag: NP_COMMANDNAME, ti_Data: name.as_ptr() as u32 },
         TagItem { ti_Tag: NP_ARGUMENTS, ti_Data: argv.as_ptr() as u32 },
         TagItem { ti_Tag: NP_CLI, ti_Data: 1 },
+        // Its requesters on the default public screen: ours are off, and a
+        // new process otherwise takes its parent's setting.
+        TagItem { ti_Tag: NP_WINDOWPTR, ti_Data: 0 },
         TagItem { ti_Tag: sys::NP_STACK_SIZE, ti_Data: if e.stack >= 4096 { e.stack } else { 65536 } },
         TagItem { ti_Tag: sys::NP_PRIORITY, ti_Data: (my_pri as i32 - 1) as u32 },
     ];
